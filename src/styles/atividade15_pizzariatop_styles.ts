@@ -1324,24 +1324,6 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '800',
   },
-  demoQuickFillBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(250, 204, 21, 0.14)',
-    borderWidth: 1,
-    borderColor: PIZZARIA_COLORS.goldBorder,
-    paddingVertical: 9,
-    paddingHorizontal: 12,
-    borderRadius: 11,
-    marginBottom: 12,
-  },
-  demoQuickFillText: {
-    color: PIZZARIA_COLORS.gold,
-    fontSize: 12,
-    fontWeight: '800',
-  },
 
   // CRUD Toolbar, Search & Filter Chips
   crudHeaderRow: {

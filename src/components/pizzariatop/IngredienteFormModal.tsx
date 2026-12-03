@@ -102,7 +102,7 @@ export function IngredienteFormModal({
 
     const rawPrice = precoAdicional.trim().replace(',', '.');
     const parsedPrice = rawPrice === '' ? 0 : Number(rawPrice);
-    if (Number.isNaN(parsedPrice) || parsedPrice < 0) {
+    if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
       setValidationError('Informe um preço adicional numérico válido (maior ou igual a zero).');
       return;
     }

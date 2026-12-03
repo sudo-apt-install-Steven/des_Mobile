@@ -6,11 +6,11 @@ Repositório dedicado às atividades e projetos práticos desenvolvidos na disci
 
 ## 🚀 Tecnologias Utilizadas
 
-- **[React Native](https://reactnative.dev/)** `0.81.5`
-- **[React](https://react.dev/)** `19.1.0`
-- **[Expo](https://expo.dev/)** `~54.0.35`
-- **[Expo Router](https://docs.expo.dev/router/introduction/)** `~6.0.24` (File-based Routing)
-- **[TypeScript](https://www.typescriptlang.org/)** `~5.9.2`
+- **[React Native](https://reactnative.dev/)** `0.86.3`
+- **[React](https://react.dev/)** `19.2.3`
+- **[Expo](https://expo.dev/)** `~57.0.29`
+- **[Expo Router](https://docs.expo.dev/router/introduction/)** `~57.0.27` (File-based Routing)
+- **[TypeScript](https://www.typescriptlang.org/)** `~6.0.3`
 - **[React Native Safe Area Context](https://github.com/th3rdwave/react-native-safe-area-context)**
 
 ---
@@ -72,6 +72,19 @@ des_Mobile/
 
 ---
 
+## Atividade 15 — Pizzaria Top
+
+No menu inicial, abra **Pizzaria Top** e acesse as duas telas de avaliação.
+
+| Tela | GET e POST | PUT e DELETE |
+| --- | --- | --- |
+| Sabores | `/api/sabores` | `/api/sabores/:id` |
+| Ingredientes | `/api/ingredientes` | `/api/ingredientes/:id` |
+
+A listagem é pública. Para demonstrar cadastro, edição e exclusão, entre com uma conta administrativa autorizada no aplicativo. O fluxo usa Axios e navega por Expo Router. Use registros de teste autorizados para demonstrar alterações na API da disciplina.
+
+Para o navegador, execute `npm run web -- --port 3000` e abra `http://localhost:3000`. A API permite essa origem. No celular, use um Expo Go compatível com o SDK 57.
+
 ## 🛠️ Como Executar o Projeto
 
 ### Pré-requisitos
@@ -88,7 +101,7 @@ des_Mobile/
 
 2. **Instale as dependências:**
    ```bash
-   npm install
+   npm ci
    ```
 
 3. **Inicie o servidor de desenvolvimento:**

@@ -478,55 +478,81 @@ export async function getTamanhos(all = false): Promise<Tamanho[]> {
   return extractList<Tamanho>(res.data);
 }
 
+function assertCrudResponse(payload: unknown) {
+  if (payload && typeof payload === 'object' && 'success' in payload && payload.success === false) {
+    const message = 'message' in payload && typeof payload.message === 'string' ? payload.message : '';
+    throw new Error(message || 'A API não concluiu a operação.');
+  }
+}
+
+function requireCrudList<T>(payload: unknown): T[] {
+  assertCrudResponse(payload);
+  if (!Array.isArray(payload) && (!payload || typeof payload !== 'object' ||
+    !['data', 'value', 'items', 'results', 'sabores', 'ingredientes'].some(
+      key => Array.isArray((payload as Record<string, unknown>)[key]),
+    ))) {
+    throw new Error('A API retornou um formato de listagem inesperado.');
+  }
+  return extractList<T>(payload);
+}
+
 export async function getSabores(disponivelOnly = false): Promise<Sabor[]> {
   const res = await pizzariatopApi.get('/sabores', {
     params: disponivelOnly ? { disponivel: 'true' } : undefined,
   });
-  return extractList<Sabor>(res.data);
+  return requireCrudList<Sabor>(res.data);
 }
 
 export async function getSaborById(id: number): Promise<Sabor> {
   const res = await pizzariatopApi.get<{ data?: Sabor } & Sabor>(`/sabores/${id}`);
+  assertCrudResponse(res.data);
   return (res.data?.data ?? res.data) as Sabor;
 }
 
 export async function createSabor(payload: SaborPayload) {
   const res = await pizzariatopApi.post('/sabores', payload);
+  assertCrudResponse(res.data);
   return res.data;
 }
 
 export async function updateSabor(id: number, payload: Partial<SaborPayload>) {
   const res = await pizzariatopApi.put(`/sabores/${id}`, payload);
+  assertCrudResponse(res.data);
   return res.data;
 }
 
 export async function deleteSabor(id: number) {
   const res = await pizzariatopApi.delete(`/sabores/${id}`);
+  assertCrudResponse(res.data);
   return res.data;
 }
 
 export async function getIngredientes(): Promise<Ingrediente[]> {
   const res = await pizzariatopApi.get('/ingredientes');
-  return extractList<Ingrediente>(res.data);
+  return requireCrudList<Ingrediente>(res.data);
 }
 
 export async function getIngredienteById(id: number): Promise<Ingrediente> {
   const res = await pizzariatopApi.get<{ data?: Ingrediente } & Ingrediente>(`/ingredientes/${id}`);
+  assertCrudResponse(res.data);
   return (res.data?.data ?? res.data) as Ingrediente;
 }
 
 export async function createIngrediente(payload: IngredientePayload) {
   const res = await pizzariatopApi.post('/ingredientes', payload);
+  assertCrudResponse(res.data);
   return res.data;
 }
 
 export async function updateIngrediente(id: number, payload: Partial<IngredientePayload>) {
   const res = await pizzariatopApi.put(`/ingredientes/${id}`, payload);
+  assertCrudResponse(res.data);
   return res.data;
 }
 
 export async function deleteIngrediente(id: number) {
   const res = await pizzariatopApi.delete(`/ingredientes/${id}`);
+  assertCrudResponse(res.data);
   return res.data;
 }
 

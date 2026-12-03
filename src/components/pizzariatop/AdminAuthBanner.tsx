@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { extractErrorMessage, login } from '../../services/pizzariatopApi';
+import { extractErrorMessage, getAuthToken, login, setAuthToken } from '../../services/pizzariatopApi';
 import { PIZZARIA_COLORS, styles } from '../../styles/atividade15_pizzariatop_styles';
 import { FeedbackBanner } from './FeedbackBanner';
 import { usePizzariaTop } from './PizzariaTopContext';
@@ -38,15 +38,6 @@ export function AdminAuthBanner({ onAuthChange }: AdminAuthBannerProps) {
     Boolean(user) &&
     ['admin', 'gerente', 'funcionario'].includes(String(user?.tipo_usuario ?? '').toLowerCase());
 
-  const handleFillDemo = () => {
-    setEmail('steven.melos@pizzariatop.com');
-    setSenha('123456');
-    setModalFeedback({
-      type: 'info',
-      message: 'Credenciais demo Admin preenchidas. Toque em "Entrar como Admin".',
-    });
-  };
-
   const handleLogin = async () => {
     if (!email.trim() || !senha) {
       setModalFeedback({
@@ -56,6 +47,7 @@ export function AdminAuthBanner({ onAuthChange }: AdminAuthBannerProps) {
       return;
     }
 
+    const previousToken = getAuthToken();
     setLoading(true);
     setModalFeedback(null);
     try {
@@ -66,10 +58,14 @@ export function AdminAuthBanner({ onAuthChange }: AdminAuthBannerProps) {
       });
       const loggedUser = res?.data?.user ?? res?.user;
       const tok = res?.data?.token ?? res?.token ?? null;
-      if (loggedUser) {
-        setSession(loggedUser, tok);
+      if (!res.success || !loggedUser || !tok) {
+        throw new Error(res.message || 'A API não retornou uma sessão válida.');
       }
-      await refreshSession();
+      if (!['admin', 'gerente', 'funcionario'].includes(String(loggedUser.tipo_usuario).toLowerCase())) {
+        throw new Error('Entre com uma conta administrativa autorizada pela API.');
+      }
+      setSession(loggedUser, tok);
+      void refreshSession();
       setModalVisible(false);
       setSenha('');
       setBannerFeedback({
@@ -78,6 +74,7 @@ export function AdminAuthBanner({ onAuthChange }: AdminAuthBannerProps) {
       });
       onAuthChange?.();
     } catch (err) {
+      setAuthToken(previousToken);
       setModalFeedback({
         type: 'error',
         message: extractErrorMessage(err, 'Não foi possível autenticar na API PizzariaTop.'),
@@ -222,20 +219,12 @@ export function AdminAuthBanner({ onAuthChange }: AdminAuthBannerProps) {
               />
             ) : null}
 
-            <TouchableOpacity
-              style={styles.demoQuickFillBtn}
-              onPress={handleFillDemo}
-              disabled={loading}
-              activeOpacity={0.8}
-            >
-              <Feather name="zap" size={14} color={PIZZARIA_COLORS.gold} />
-              <Text style={styles.demoQuickFillText}>Preencher conta Admin Demo</Text>
-            </TouchableOpacity>
-
             <Text style={styles.inputLabel}>E-mail</Text>
             <TextInput
               style={styles.input}
-              placeholder="steven.melos@pizzariatop.com"
+              placeholder="Seu e-mail administrativo"
+              accessibilityLabel="E-mail administrativo"
+              autoComplete="email"
               placeholderTextColor={PIZZARIA_COLORS.textMuted}
               keyboardType="email-address"
               autoCapitalize="none"
@@ -248,6 +237,8 @@ export function AdminAuthBanner({ onAuthChange }: AdminAuthBannerProps) {
             <TextInput
               style={styles.input}
               placeholder="Digite sua senha"
+              accessibilityLabel="Senha administrativa"
+              autoComplete="current-password"
               placeholderTextColor={PIZZARIA_COLORS.textMuted}
               secureTextEntry
               value={senha}

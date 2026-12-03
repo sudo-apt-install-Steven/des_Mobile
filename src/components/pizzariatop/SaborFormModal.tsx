@@ -118,7 +118,7 @@ export function SaborFormModal({
     }
 
     const parsedPreco = Number(precoAdicional.trim().replace(',', '.') || '0');
-    if (Number.isNaN(parsedPreco) || parsedPreco < 0) {
+    if (!Number.isFinite(parsedPreco) || parsedPreco < 0) {
       setValidationError('Informe um preço adicional numérico válido (maior ou igual a 0).');
       return;
     }
@@ -128,8 +128,7 @@ export function SaborFormModal({
       descricao: descricao.trim(),
       categoria_sabor: categoriaSabor,
       preco_adicional: parsedPreco,
-      disponivel,
-      destaque,
+      ...(mode === 'edit' ? { disponivel, destaque } : {}),
     };
 
     const trimmedImg = imagemUrl.trim();
@@ -332,43 +331,45 @@ export function SaborFormModal({
                 editable={!isBusy}
               />
 
-              <View style={styles.modalSwitchRow}>
-                <View style={{ flex: 1, paddingRight: 10 }}>
-                  <Text style={styles.modalSwitchLabel}>Disponível no cardápio</Text>
-                  <Text style={styles.authSubtitle}>
-                    Controla se o sabor aparece ativo para pedidos
-                  </Text>
+              {mode === 'edit' ? <>
+                <View style={styles.modalSwitchRow}>
+                  <View style={{ flex: 1, paddingRight: 10 }}>
+                    <Text style={styles.modalSwitchLabel}>Disponível no cardápio</Text>
+                    <Text style={styles.authSubtitle}>
+                      Controla se o sabor aparece ativo para pedidos
+                    </Text>
+                  </View>
+                  <Switch
+                    value={disponivel}
+                    onValueChange={setDisponivel}
+                    disabled={isBusy}
+                    trackColor={{
+                      false: 'rgba(255, 237, 213, 0.16)',
+                      true: 'rgba(22, 163, 74, 0.65)',
+                    }}
+                    thumbColor={disponivel ? PIZZARIA_COLORS.emerald : PIZZARIA_COLORS.textMuted}
+                  />
                 </View>
-                <Switch
-                  value={disponivel}
-                  onValueChange={setDisponivel}
-                  disabled={isBusy}
-                  trackColor={{
-                    false: 'rgba(255, 237, 213, 0.16)',
-                    true: 'rgba(22, 163, 74, 0.65)',
-                  }}
-                  thumbColor={disponivel ? PIZZARIA_COLORS.emerald : PIZZARIA_COLORS.textMuted}
-                />
-              </View>
 
-              <View style={styles.modalSwitchRow}>
-                <View style={{ flex: 1, paddingRight: 10 }}>
-                  <Text style={styles.modalSwitchLabel}>Sabor em destaque</Text>
-                  <Text style={styles.authSubtitle}>
-                    Exibe selo de destaque na vitrine da pizzaria
-                  </Text>
+                <View style={styles.modalSwitchRow}>
+                  <View style={{ flex: 1, paddingRight: 10 }}>
+                    <Text style={styles.modalSwitchLabel}>Sabor em destaque</Text>
+                    <Text style={styles.authSubtitle}>
+                      Exibe selo de destaque na vitrine da pizzaria
+                    </Text>
+                  </View>
+                  <Switch
+                    value={destaque}
+                    onValueChange={setDestaque}
+                    disabled={isBusy}
+                    trackColor={{
+                      false: 'rgba(255, 237, 213, 0.16)',
+                      true: 'rgba(245, 158, 11, 0.65)',
+                    }}
+                    thumbColor={destaque ? PIZZARIA_COLORS.gold : PIZZARIA_COLORS.textMuted}
+                  />
                 </View>
-                <Switch
-                  value={destaque}
-                  onValueChange={setDestaque}
-                  disabled={isBusy}
-                  trackColor={{
-                    false: 'rgba(255, 237, 213, 0.16)',
-                    true: 'rgba(245, 158, 11, 0.65)',
-                  }}
-                  thumbColor={destaque ? PIZZARIA_COLORS.gold : PIZZARIA_COLORS.textMuted}
-                />
-              </View>
+              </> : <Text style={styles.authSubtitle}>Disponibilidade e destaque podem ser alterados depois do cadastro.</Text>}
             </ScrollView>
 
             <View style={styles.modalFooter}>
